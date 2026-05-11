@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Sermon Validation
+    function isValidSermon(data) {
+      return data.title is string && data.title.size() <= 200
+        && data.ownerId == request.auth.uid
+        && (data.get('scripture', '') is string && data.get('scripture', '').size() <= 1000)
+        && (data.get('objective', '') is string && data.get('objective', '').size() <= 1000)
+        && (data.get('introduction', '') is string && data.get('introduction', '').size() <= 10000)
+        && (data.get('divisions', []).size() <= 50)
+        && (data.get('originalWords', []).size() <= 100);
+    }
+
+    match /sermons/{sermonId} {
+      allow get: if isVerified() && existing().ownerId == request.auth.uid;
+      allow list: if isVerified() && resource.data.ownerId == request.auth.uid;
+      
+      allow create: if isVerified() 
+        && isValidId(sermonId)
+        && isValidSermon(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified() 
+        && existing().ownerId == request.auth.uid
+        && isValidSermon(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isVerified() && existing().ownerId == request.auth.uid;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create, update: if isOwner(userId) 
+        && incoming().email == request.auth.token.email
+        && (incoming().get('displayName', '') is string && incoming().get('displayName', '').size() <= 100);
+    }
+  }
+}

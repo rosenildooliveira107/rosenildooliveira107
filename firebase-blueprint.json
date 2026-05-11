@@ -1,0 +1,73 @@
+{
+  "entities": {
+    "Sermon": {
+      "title": "Sermon",
+      "description": "A preacher's sermon outline or sketch.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "scripture": { "type": "string" },
+        "objective": { "type": "string" },
+        "introduction": { "type": "string" },
+        "historyContext": { "type": "string" },
+        "originalWords": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "word": { "type": "string" },
+              "language": { "type": "string", "enum": ["Hebrew", "Greek", "Aramaic"] },
+              "meaning": { "type": "string" }
+            }
+          }
+        },
+        "divisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "content": { "type": "string" }
+            }
+          }
+        },
+        "illustrations": { "type": "string" },
+        "applications": { "type": "string" },
+        "conclusion": { "type": "string" },
+        "appeal": { "type": "string" },
+        "biblicalBook": { "type": "string" },
+        "character": { "type": "string" },
+        "series": { "type": "string" },
+        "church": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "theme": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "ownerId"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "User specific settings and information.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "ministry": { "type": "string" },
+        "lastSync": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/sermons/{sermonId}": {
+      "schema": "Sermon",
+      "description": "The main collection of sermon outlines."
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Private user profile data."
+    }
+  }
+}

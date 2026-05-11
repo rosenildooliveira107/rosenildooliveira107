@@ -1,0 +1,12 @@
+{
+  "name": "Caderno do Pregador",
+  "description": "Seus esboços. Sua voz. Sua mensagem. Aplicativo avançado para organização e digitalização de sermões com assistência de IA.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "OCR",
+    "AI Assistance",
+    "Firestore Sync"
+  ]
+}

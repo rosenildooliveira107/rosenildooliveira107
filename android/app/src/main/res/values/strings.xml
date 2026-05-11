@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Caderno do Pregador</string>
+    <string name="title_activity_main">Caderno do Pregador</string>
+    <string name="package_name">com.cadernodopregador.app</string>
+    <string name="custom_url_scheme">com.cadernodopregador.app</string>
+</resources>
